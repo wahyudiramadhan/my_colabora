@@ -66,27 +66,3 @@ The stock `collabora/code` image already accepts three hooks, which we checked a
 Fork `browser/src/` only when you need to change the ribbon's layout or commands
 (upstream keeps the Notebookbar definitions in `browser/src/control/Control.Notebookbar*.js`; check this against the revision you pin).
 The source build needs a Linux machine with about 60 GB of free disk.
-
-## Not done yet (PRD gaps)
-
-- Auth (FR-001) is done with Keycloak, with these limits:
-  - Disabling a user in Keycloak takes effect when their portal session ends (8 hours at most).
-  - Keycloak runs in dev mode with its built-in database. In production, run `start` with PostgreSQL and TLS.
-  - SSO to Active Directory/LDAP isn't set up. Keycloak's User Federation handles it.
-  - The sign-in page uses Keycloak's default theme.
-- Sharing (FR-002/003) is done, with these limits:
-  - You can only share with a single user, not a group. The username isn't checked against Keycloak, so a typo creates a share that nobody uses.
-  - Files created before sharing existed have no owner, so only an `admin` user can see them.
-  - Ownership and shares are stored in SQLite. Move them to PostgreSQL before running more than one WOPI host.
-- Upload and delete are done, with these limits:
-  - Deleting a file that someone has open makes their next save fail, so they lose unsaved edits.
-  - The trash is never emptied automatically.
-  - Uploads aren't virus-scanned.
-- Version history is done, with these limits:
-  - Only the newest 50 versions per file are kept, however large they are. Every save keeps one, including autosaves, so 50 may cover only a few hours of active editing.
-  - Restoring while someone has the document open doesn't reload their editor. Their next save replaces the restored content (the restored content is kept as a version).
-  - Versions can't be opened or downloaded, only restored.
-  - Viewers and editors with a share can't see versions; only the owner and `admin` can.
-- There's no rename, folders or search yet.
-- Postgres metadata, MinIO storage, TLS behind Nginx, backups, audit log.
-- The CODE welcome/tour popups can't be switched off without "home mode", which caps usage at 20 connections. A production build or subscription removes them.
