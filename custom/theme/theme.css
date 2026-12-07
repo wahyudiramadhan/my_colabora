@@ -11,6 +11,10 @@
 .formula-error-menu-separator + .formula-error-menu-item /* Calc "Help on this error" -> help.collaboraoffice.com */ { display: none !important; }
 /* Top-left header icon: brand logo instead of the Writer/Calc/Impress icon. */
 .main-nav > #document-header > a.document-logo { --doc-icon-url: url("yo-logo.svg?v=pandora") !important; background-size: 20px 20px !important; }
+/* Loading card: brand logo instead of the spinning Collabora "C" canvas (CODE only fills --spinner-logo when given a logo URL). */
+.leaflet-progress-spinner { --spinner-logo: url("yo-logo.svg?v=pandora"); }
+.leaflet-progress-spinner::before { background-position: center; animation: none !important; } /* stock bounce drops 48px into the canvas space, over the label */
+.leaflet-progress-spinner-canvas { display: none !important; }
 
 :root {
   --cool-font: "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", Roboto, "Helvetica Neue", sans-serif;
