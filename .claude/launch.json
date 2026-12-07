@@ -3,10 +3,10 @@
   "configurations": [
     {
       "name": "youroffice",
-      "runtimeExecutable": "docker",
+      "runtimeExecutable": "sh",
       "runtimeArgs": [
-        "compose",
-        "up"
+        "-c",
+        "(docker info >/dev/null 2>&1 || colima start) && exec docker compose up"
       ],
       "port": 3080
     }

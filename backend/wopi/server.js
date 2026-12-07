@@ -1,5 +1,5 @@
 // Minimal WOPI host for Pandora Office: Keycloak sign-in, dashboard, CheckFileInfo/GetFile/PutFile.
-// Node stdlib only. Collabora Online is the WOPI client.
+// Node stdlib only. Pandora Office is the WOPI client.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -32,9 +32,28 @@ const THEME = fs.readFileSync(path.join(__dirname, '../../custom/theme/css-varia
   .split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#')).join(';');
 const BRAND = JSON.parse(fs.readFileSync(path.join(__dirname, '../../custom/branding/brand.json'), 'utf8'));
 
-const NEW_TYPES = { docx: 'Document', xlsx: 'Workbook', pptx: 'Presentation' };
-const UPLOAD_ACCEPT = '.docx,.doc,.odt,.rtf,.xlsx,.xls,.ods,.csv,.pptx,.ppt,.odp';
-const NAME_RE = /^[\w][\w .()-]{0,120}\.(docx|doc|odt|rtf|xlsx|xls|ods|csv|pptx|ppt|odp)$/i;
+const NEW_TYPES = { docx: 'Document', xlsx: 'Workbook', pptx: 'Presentation', pdf: 'PDF' };
+const UPLOAD_ACCEPT = '.docx,.doc,.odt,.rtf,.xlsx,.xls,.ods,.csv,.pptx,.ppt,.odp,.pdf';
+const NAME_RE = /^[\w][\w .()-]{0,120}\.(docx|doc|odt|rtf|xlsx|xls|ods|csv|pptx|ppt|odp|pdf)$/i;
+
+function blankPdf() {
+  const objs = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>\nendobj\n',
+  ];
+  let out = '%PDF-1.4\n';
+  const offsets = [0];
+  for (const o of objs) {
+    offsets.push(Buffer.byteLength(out, 'utf8'));
+    out += o;
+  }
+  const xrefPos = Buffer.byteLength(out, 'utf8');
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objs.length; i++) out += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`;
+  return Buffer.from(out, 'utf8');
+}
 
 // --- file ids: base64url of a validated basename, so ids can never escape STORAGE
 const toId = name => Buffer.from(name).toString('base64url');
@@ -119,9 +138,14 @@ function freeName(base, ext) {
   for (let i = 2; fs.existsSync(path.join(STORAGE, name)); i++) name = `${base} (${i}).${ext}`;
   return NAME_RE.test(name) ? name : null;
 }
-const readBody = req => new Promise((ok, fail) => {
+const readBody = (req, maxBytes = Infinity) => new Promise((ok, fail) => {
   const chunks = [];
-  req.on('data', c => chunks.push(c)).on('end', () => ok(Buffer.concat(chunks))).on('error', fail);
+  let size = 0;
+  req.on('data', c => {
+    size += c.length;
+    if (size > maxBytes) { req.destroy(); fail(Object.assign(new Error('too large'), { tooLarge: true })); return; }
+    chunks.push(c);
+  }).on('end', () => ok(Buffer.concat(chunks))).on('error', fail);
 });
 
 // --- versions
@@ -165,12 +189,17 @@ const KIND = {
   doc: FILE + '<path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
   sheet: FILE + '<path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
   slides: FILE + '<path d="M8 18v-1"/><path d="M12 18v-6"/><path d="M16 18v-3"/>',
+  pdf: FILE + '<path d="M8 13h8"/><path d="M8 17h5"/><path d="M8 9h3"/>',
 };
 const ICON = {
   upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
   back: '<path d="m15 18-6-6 6-6"/>',
 };
-const kindOf = name => ({ xlsx: 'sheet', xls: 'sheet', ods: 'sheet', csv: 'sheet', pptx: 'slides', ppt: 'slides', odp: 'slides' })[path.extname(name).slice(1).toLowerCase()] || 'doc';
+const kindOf = name => ({
+  xlsx: 'sheet', xls: 'sheet', ods: 'sheet', csv: 'sheet',
+  pptx: 'slides', ppt: 'slides', odp: 'slides',
+  pdf: 'pdf',
+})[path.extname(name).slice(1).toLowerCase()] || 'doc';
 const fileIcon = name => `<span class="ficon k-${kindOf(name)}">${SVG(KIND[kindOf(name)])}</span>`;
 const kb = bytes => `${(bytes / 1024).toFixed(1)} KB`;
 const when = ms => { const iso = new Date(ms).toISOString(); return `<time datetime="${iso}">${iso.replace('T', ' ').slice(0, 16)} UTC</time>`; };
@@ -231,9 +260,33 @@ if (up) up.onchange = async () => {
 </script>`);
 }
 
+function pdfEditor(id, name, level, session) {
+  const cfg = JSON.stringify({
+    id,
+    name,
+    canEdit: level === 'edit',
+    canManage: db.canManage(name, session),
+    productName: BRAND.productName,
+  }).replace(/</g, '\\u003c');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} - ${esc(BRAND.productName)}</title>
+<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/portal.css"><link rel="stylesheet" href="/static/pdf-editor.css"></head>
+<body class="pdf-body">
+<div id="pdf-app" class="pdf-app"></div>
+<script id="pdf-config" type="application/json">${cfg}</script>
+<script src="/static/vendor/pdf-lib.min.js"></script>
+<script type="module" src="/static/pdf-editor.js"></script>
+</body></html>`;
+}
+
 async function editor(id, session) {
   const name = fromId(id);
-  const url = name && fs.existsSync(path.join(STORAGE, name)) && db.access(name, session) && await editorUrl(path.extname(name).slice(1).toLowerCase());
+  if (!name || !fs.existsSync(path.join(STORAGE, name))) return null;
+  const level = db.access(name, session);
+  if (!level) return null;
+  const ext = path.extname(name).slice(1).toLowerCase();
+  if (ext === 'pdf') return pdfEditor(id, name, level, session);
+  const url = await editorUrl(ext);
   if (!url) return null;
   const { token, exp } = makeToken(id, session);
   // revisionhistory=1 shows File > "See revision history"; Collabora then posts UI_FileVersions to this page.
@@ -323,7 +376,7 @@ async function upload(req, res, url, session) {
   const original = path.basename(url.searchParams.get('name') || '');
   const ext = path.extname(original).slice(1).toLowerCase();
   const base = path.basename(original, path.extname(original));
-  if (!freeName(base, ext)) return send(res, 400, 'Unsupported file type. Upload Word, Excel, PowerPoint, OpenDocument, RTF or CSV files.', 'text/plain');
+  if (!freeName(base, ext)) return send(res, 400, 'Unsupported file type. Upload Word, Excel, PowerPoint, PDF, OpenDocument, RTF or CSV files.', 'text/plain');
   if (Number(req.headers['content-length']) > MAX_UPLOAD_BYTES) return send(res, 413, 'File is larger than 100 MB.', 'text/plain');
   const tmp = path.join(STORAGE, `.upload-${crypto.randomUUID()}`);
   let size = 0;
@@ -395,10 +448,12 @@ async function versionsPage(req, res, id, session) {
     replaceFile(name, fs.readFileSync(path.join(VERSIONS, name, v)), session.username);
     return redirect(res, `/versions/${id}`);
   }
+  const isPdf = kindOf(name) === 'pdf';
   const rows = versionsOf(name).map(v => {
     const [ts, ...who] = v.split('-');
+    const cmp = isPdf ? '' : `<a class="btn btn-quiet" href="/versions/${id}/compare?v=${encodeURIComponent(v)}">Compare</a>`;
     return `<li><div class="v-main"><span class="v-time">${when(Number(ts))}</span><span class="v-meta">Saved over by ${esc(who.join('-'))} · ${kb(fs.statSync(path.join(VERSIONS, name, v)).size)}</span></div>
-<a class="btn btn-quiet" href="/versions/${id}/compare?v=${encodeURIComponent(v)}">Compare</a>
+${cmp}
 <form method="post" class="restore"><button name="restore" value="${esc(v)}" class="btn btn-secondary">Restore</button></form></li>`;
   }).join('');
   return send(res, 200, page(`Versions of ${name} - ${BRAND.productName}`, `${topbar(session)}
@@ -445,6 +500,7 @@ async function comparePage(res, id, v, session) {
   const name = fromId(id);
   if (!name || !fs.existsSync(path.join(STORAGE, name)) || !db.canManage(name, session)) return send(res, 404, 'not found', 'text/plain');
   if (!versionsOf(name).includes(v)) return send(res, 404, 'unknown version', 'text/plain');
+  if (kindOf(name) === 'pdf') return send(res, 400, 'Text comparison is not supported for PDF files.', 'text/plain');
   const [ts, ...who] = v.split('-');
   let body, code = 200;
   try {
@@ -472,17 +528,61 @@ ${body}
 <script>for (const f of document.querySelectorAll('form.restore')) f.onsubmit = () => confirm('Restore this version? The current content is kept as a version too.');</script>`));
 }
 
-const STATIC = { '.css': 'text/css', '.svg': 'image/svg+xml' };
-const STATIC_DIR = path.join(__dirname, '../../custom/branding');
+async function pdfApi(req, res, id, action, session) {
+  const name = fromId(id);
+  if (!name || path.extname(name).toLowerCase() !== '.pdf' || !fs.existsSync(path.join(STORAGE, name))) {
+    return send(res, 404, 'not found', 'text/plain');
+  }
+  const level = db.access(name, session);
+  if (!level) return send(res, 404, 'not found', 'text/plain');
+  const file = path.join(STORAGE, name);
+  if (action === 'file' && req.method === 'GET') {
+    res.writeHead(200, {
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `inline; filename="${name.replace(/"/g, '')}"`,
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    return fs.createReadStream(file).pipe(res);
+  }
+  if (action === 'save' && req.method === 'POST') {
+    if (level !== 'edit') return send(res, 403, 'You have view-only access.', 'text/plain');
+    if (Number(req.headers['content-length']) > MAX_UPLOAD_BYTES) return send(res, 413, 'File is larger than 100 MB.', 'text/plain');
+    let data;
+    try {
+      data = await readBody(req, MAX_UPLOAD_BYTES);
+    } catch (e) {
+      if (e.tooLarge) return send(res, 413, 'File is larger than 100 MB.', 'text/plain');
+      throw e;
+    }
+    if (data.length < 5 || data.subarray(0, 5).toString('ascii') !== '%PDF-') {
+      return send(res, 400, 'Invalid PDF data.', 'text/plain');
+    }
+    replaceFile(name, data, session.username);
+    return send(res, 200, JSON.stringify({ ok: true, size: data.length, lastModified: new Date().toISOString() }), 'application/json');
+  }
+  return send(res, 405, 'method not allowed', 'text/plain');
+}
+
+const STATIC = {
+  '.css': 'text/css; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+};
+const STATIC_DIR = path.resolve(__dirname, '../../custom/branding');
 
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://x');
     const p = url.pathname;
     if (p.startsWith('/wopi/')) return await wopi(req, res, url); // Collabora authenticates with the WOPI token
-    const st = p.match(/^\/static\/([\w.-]+)$/);
-    if (st && STATIC[path.extname(st[1])] && fs.existsSync(path.join(STATIC_DIR, st[1]))) {
-      return send(res, 200, fs.readFileSync(path.join(STATIC_DIR, st[1])), STATIC[path.extname(st[1])]);
+    const st = p.match(/^\/static\/((?:vendor\/)?[\w.-]+)$/);
+    if (st && STATIC[path.extname(st[1])]) {
+      const target = path.resolve(STATIC_DIR, st[1]);
+      if (target.startsWith(STATIC_DIR + path.sep) && fs.existsSync(target)) {
+        return send(res, 200, fs.readFileSync(target), STATIC[path.extname(st[1])]);
+      }
     }
     if (await authRoutes(req, res, url) !== false) return;
 
@@ -497,7 +597,7 @@ const server = http.createServer(async (req, res) => {
       if (!NEW_TYPES[ext]) return send(res, 400, 'bad type', 'text/plain');
       const name = freeName(form.get('name') || `New ${NEW_TYPES[ext]}`, ext);
       if (!name) return send(res, 400, 'bad name', 'text/plain');
-      fs.writeFileSync(path.join(STORAGE, name), ''); // LibreOffice opens a 0-byte file as a new document of that type
+      fs.writeFileSync(path.join(STORAGE, name), ext === 'pdf' ? blankPdf() : ''); // LibreOffice opens a 0-byte file as a new document of that type
       db.addFile(name, session.username);
       return redirect(res, `/open/${toId(name)}`);
     }
@@ -506,6 +606,8 @@ const server = http.createServer(async (req, res) => {
       const html = await editor(open[1], session);
       return html ? send(res, 200, html) : send(res, 404, 'not found', 'text/plain');
     }
+    const pdfReq = p.match(/^\/pdf\/([\w-]+)\/(file|save)$/);
+    if (pdfReq) return await pdfApi(req, res, pdfReq[1], pdfReq[2], session);
     if (p === '/upload' && req.method === 'POST') return await upload(req, res, url, session);
     const del = p.match(/^\/delete\/([\w-]+)$/);
     if (del && req.method === 'POST') {

@@ -1,4 +1,4 @@
-# Local dev stack: Pandora Office WOPI host + stock Collabora Online (CODE).
+# Local dev stack: Pandora Office WOPI host + editor (CODE).
 # Browser -> http://localhost:3080 (portal), :9980 (editor iframe), :8180 (Keycloak sign-in).
 # shortcut: plain HTTP on localhost; production needs Nginx + TLS in front (NFR-002), see deployment/nginx.
 services:
@@ -10,11 +10,13 @@ services:
       aliasgroup1: http://wopi:3000
       server_name: localhost:9980
       # home_mode turns off the Welcome and Feedback popups (they link to Collabora); it caps the server at 20 connections / 10 open documents.
-      extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=tabbed --o:home_mode.enable=true
+      extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=tabbed --o:home_mode.enable=true --o:fetch_update_check=0 --o:allow_update_popup=false --o:zotero.enable=false
+      # No phoning home: update check (rating.collaboraonline.com) and Zotero off; the office network below has no internet route either.
       username: admin
       password: ${COLLABORA_ADMIN_PASSWORD:?set COLLABORA_ADMIN_PASSWORD in .env}
     volumes:
       - ./custom/branding/logo.svg:/usr/share/coolwsd/browser/dist/yo-logo.svg:ro
+    networks: [office] # internal only: Collabora cannot reach the internet
     restart: unless-stopped
 
   editor:
@@ -24,6 +26,7 @@ services:
     volumes:
       - ./deployment/nginx/editor.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on: [collabora]
+    networks: [default, office]
     restart: unless-stopped
 
   wopi:
@@ -45,6 +48,7 @@ services:
       - ./custom:/app/custom:ro
       - ./storage:/app/storage
     depends_on: [collabora, keycloak]
+    networks: [default, office]
     restart: unless-stopped
 
   keycloak:
@@ -68,3 +72,7 @@ services:
       - ./deployment/keycloak/themes/youroffice/login/resources/css:/opt/keycloak/themes/youroffice/login/resources/css:ro
       - ./custom/branding/logo.svg:/opt/keycloak/themes/youroffice/login/resources/img/logo.svg:ro
     restart: unless-stopped
+
+networks:
+  default: {}
+  office: { internal: true } # no egress; reached only by editor and wopi

@@ -5,7 +5,7 @@
       "name": "Pandora Office: docker compose up",
       "type": "node-terminal",
       "request": "launch",
-      "command": "docker compose up",
+      "command": "(docker info >/dev/null 2>&1 || colima start) && docker compose up",
       "cwd": "${workspaceFolder}"
     }
   ]

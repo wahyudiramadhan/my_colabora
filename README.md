@@ -1,6 +1,6 @@
 # Pandora Office
 
-A self-hosted office suite in the style of Office 365, built on Collabora Online. See the PRD for scope.
+A self-hosted office suite in the style of Office 365. See the PRD for scope.
 
 ## Run locally
 

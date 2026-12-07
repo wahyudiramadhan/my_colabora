@@ -2,7 +2,7 @@
    The stock file sends the header logo to collaboraonline.com/code. Here a click on the logo asks the portal page
    around the editor to go back to the document list (it listens for Pandora_Home; see editor() in backend/wopi/server.js).
    In tabbed mode Collabora attaches no click handler to the logo itself, so this file is the only one. */
-var brandProductName = 'Collabora Online Development Edition (CODE)';
+var brandProductName = 'Pandora Office'; // shown on the loading screen and in error messages; keep in step with custom/branding/brand.json
 var brandProductFAQURL = 'https://www.collaboraonline.com/code/#code-scalability';
 var menuItems;
 
