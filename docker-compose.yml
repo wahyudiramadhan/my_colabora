@@ -6,17 +6,19 @@ services:
     build: { context: ., dockerfile: deployment/collabora/Dockerfile } # collabora/code + icon overrides; shortcut: base unpinned, pin the tag/digest before production (NFR-005)
     expose: ["9980"] # browsers reach it through the editor proxy below
     environment:
-      # Only documents served by our WOPI host may be opened.
+      # Only documents served by these WOPI hosts may be opened: our demo portal and the Pandora Space (Laravel) apps.
       aliasgroup1: http://wopi:3000
+      aliasgroup2: https://pandora.lenterateknologi.com:443
+      aliasgroup3: http://10.121.64.64:8000
       server_name: localhost:9980
       # home_mode turns off the Welcome and Feedback popups (they link to Collabora); it caps the server at 20 connections / 10 open documents.
       extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=tabbed --o:home_mode.enable=true --o:fetch_update_check=0 --o:allow_update_popup=false --o:zotero.enable=false
-      # No phoning home: update check (rating.collaboraonline.com) and Zotero off; the office network below has no internet route either.
+      # No phoning home: update check (rating.collaboraonline.com) and Zotero off.
       username: admin
       password: ${COLLABORA_ADMIN_PASSWORD:?set COLLABORA_ADMIN_PASSWORD in .env}
     volumes:
       - ./custom/branding/logo.svg:/usr/share/coolwsd/browser/dist/yo-logo.svg:ro
-    networks: [office] # internal only: Collabora cannot reach the internet
+    networks: [default, office] # default: it must call the Pandora Space WOPI hosts outside this compose network
     restart: unless-stopped
 
   editor:
@@ -75,4 +77,4 @@ services:
 
 networks:
   default: {}
-  office: { internal: true } # no egress; reached only by editor and wopi
+  office: { internal: true } # no egress; joins collabora with editor and wopi
