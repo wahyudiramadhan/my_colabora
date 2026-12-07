@@ -1,0 +1,335 @@
+/* Pandora Office branding — replaces Collabora's proprietary branding.css (that file is "All Rights Reserved", see documentation/LICENSING.md).
+   Look: calm modern office suite. White chrome, cool-grey canvas, one blue accent for every app,
+   Lucide line icons (custom/icons) tinted through CSS masks. Light theme only. Selectors checked against CODE 26.04.6.2. */
+
+.img-coda-app-logo { background-image: url("yo-logo.svg?v=pandora"); }
+/* Help tab: hide everything that opens a Collabora website (help, forum, bug tracker, updates, feedback, About). */
+/* Uno buttons get a uniquified id; their original id is kept in modelId. */
+[modelId="online-help"], [modelId="forum"], [modelId="report-an-issue"], [modelId="latestupdates"], [modelId="feedback"], [modelId="about"],
+#help-keyboardshortcuts-break, #help-forum-break, #help-about-break,
+#server-audit, #help-serveraudit-break, /* audit results link to sdk.collaboraonline.com */
+.formula-error-menu-separator + .formula-error-menu-item /* Calc "Help on this error" -> help.collaboraoffice.com */ { display: none !important; }
+/* Top-left header icon: brand logo instead of the Writer/Calc/Impress icon. */
+.main-nav > #document-header > a.document-logo { --doc-icon-url: url("yo-logo.svg?v=pandora") !important; background-size: 20px 20px !important; }
+
+:root {
+  --cool-font: "Segoe UI", -apple-system, BlinkMacSystemFont, "Inter", Roboto, "Helvetica Neue", sans-serif;
+  --yo-surface: #ffffff;
+  --yo-canvas: #f3f4f6;
+  --yo-ink: #1f2329;
+  --yo-ink-2: #4b5563;
+  --yo-ink-3: #6b7280;      /* 4.8:1 on white: smallest text still passes */
+  --yo-line: #e6e8eb;
+  --yo-line-strong: #d5d8dd;
+  --yo-hover: #f1f3f5;
+  --yo-press: #e7eaee;
+  --yo-accent: #2563eb;
+  --yo-accent-ink: #1d4ed8;
+  --yo-accent-soft: #eaf1fe;
+  --yo-icon: #3f4650;
+  --yo-radius: 8px;
+  --yo-ease: cubic-bezier(.2, 0, 0, 1);
+  /* Compact controls: Collabora sizes every toolbar button from these (defaults 28/22/20px, padding 2px). */
+  --btn-size: 26px;
+  --btn-size-m: 22px;
+  --btn-size-s: 18px;
+  --btn-padding: 4px;
+  --btn-arrow-size: 12px;
+  --border-radius: 8px;
+  --border-radius-s: 6px;
+  --color-canvas: var(--yo-canvas);
+  --color-main-background: var(--yo-surface);
+  --color-background-lighter: var(--yo-surface);
+}
+/* Same accent in Writer, Calc and Impress: drives selections, cell cursor, sheet tabs. */
+body[data-doctype] { --doc-type: 37, 99, 235; }
+
+body { font-family: var(--cool-font); color: var(--yo-ink); }
+::selection { background: var(--yo-accent-soft); color: var(--yo-ink); }
+:focus-visible { outline: 2px solid var(--yo-accent) !important; outline-offset: 1px; }
+
+/* ── Icons: one ink color, accent when active ─────────────────
+   Collabora sets --icon-url inline on every toolbar icon; drawing it as a mask lets us color it.
+   Style previews (.ui-iconview) and inline data: images keep their own pixels. */
+.main-nav img.icon-maskable:not([src^="data:"]),
+#toolbar-row img.icon-maskable:not([src^="data:"]),
+#sidebar-dock-wrapper img.icon-maskable:not([src^="data:"]),
+#navigator-dock-wrapper img.icon-maskable:not([src^="data:"]),
+#toolbar-down img.icon-maskable:not([src^="data:"]) {
+  content: linear-gradient(transparent, transparent);
+  background-color: var(--yo-icon) !important;
+  -webkit-mask: var(--icon-url) no-repeat center / contain;
+  mask: var(--icon-url) no-repeat center / contain;
+  filter: none !important;
+}
+.ui-iconview img.icon-maskable { content: normal; background: none !important; -webkit-mask: none; mask: none; }
+.unotoolbutton.selected img.icon-maskable:not([src^="data:"]),
+.unotoolbutton:active img.icon-maskable:not([src^="data:"]) { background-color: var(--yo-accent) !important; }
+
+/* Dropdown arrows: Lucide chevron instead of the CSS triangle. */
+.unoarrow, .main-nav .unoarrow, #toolbar-down .unoarrow {
+  border: 0 !important; width: 10px !important; height: 10px !important; margin: 0 !important;
+  background-color: var(--yo-ink-3) !important;
+  -webkit-mask: url("images/lc_iconviewexpander.svg") no-repeat center / contain;
+  mask: url("images/lc_iconviewexpander.svg") no-repeat center / contain;
+}
+
+/* ── Shared control states ───────────────────────────────────── */
+.main-nav .unotoolbutton, #toolbar-row .unotoolbutton, #toolbar-down .unotoolbutton,
+#sidebar-dock-wrapper .unotoolbutton {
+  border-radius: var(--yo-radius) !important; border-color: transparent !important;
+  transition: background-color .15s var(--yo-ease);
+}
+.main-nav .unotoolbutton:hover, #toolbar-row .unotoolbutton:hover,
+#toolbar-down .unotoolbutton:hover, #sidebar-dock-wrapper .unotoolbutton:hover,
+#toolbar-row .arrowbackground:hover { background-color: var(--yo-hover) !important; }
+.main-nav .unotoolbutton.selected, #toolbar-row .unotoolbutton.selected,
+#toolbar-down .unotoolbutton.selected, #sidebar-dock-wrapper .unotoolbutton.selected {
+  background-color: var(--yo-accent-soft) !important;
+}
+#toolbar-row .unobutton:disabled img.icon-maskable, #sidebar-dock-wrapper .unobutton:disabled img.icon-maskable,
+.main-nav .unobutton:disabled img.icon-maskable { background-color: #b8bdc5 !important; }
+
+/* Text fields and dropdowns (font name, size, styles). */
+#toolbar-row input, #toolbar-row select, #toolbar-row .ui-combobox-content,
+#sidebar-dock-wrapper input, #sidebar-dock-wrapper select, #sidebar-dock-wrapper .ui-combobox-content,
+#toolbar-row .ui-listbox, #sidebar-dock-wrapper .ui-listbox {
+  background: var(--yo-surface) !important; color: var(--yo-ink) !important;
+  border: 1px solid var(--yo-line-strong) !important; border-radius: var(--yo-radius) !important;
+  box-shadow: none !important; font-family: var(--cool-font);
+}
+#toolbar-row input:hover, #sidebar-dock-wrapper input:hover,
+#toolbar-row .ui-listbox:hover, #sidebar-dock-wrapper .ui-listbox:hover { border-color: #b8bdc5 !important; }
+#toolbar-row input:focus, #sidebar-dock-wrapper input:focus {
+  border-color: var(--yo-accent) !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, .15) !important; outline: none !important;
+}
+
+/* ── Top bar: File, quick access, tabs, title, actions ───────── */
+.main-nav, .main-nav.hasnotebookbar {
+  background: var(--yo-surface) !important; color: var(--yo-ink);
+  border-bottom: 0 !important; box-shadow: none !important;
+}
+.main-nav::after { display: none !important; }
+.main-nav #document-name-input { color: var(--yo-ink-2) !important; font-size: 13px; font-weight: 500; border-radius: var(--yo-radius); }
+.main-nav #document-name-input:hover { background: var(--yo-hover) !important; }
+.main-nav #document-name-input:focus { color: var(--yo-ink) !important; background: var(--yo-surface) !important; }
+
+.main-nav .ui-tab.notebookbar {
+  color: var(--yo-ink-2) !important; background: transparent !important;
+  font-size: 13px; font-weight: 500 !important; letter-spacing: 0;
+  border: 0 !important; border-radius: var(--yo-radius) !important; box-shadow: none !important;
+  padding: 0 12px; position: relative; transition: color .15s var(--yo-ease), background-color .15s var(--yo-ease);
+}
+.main-nav .ui-tab.notebookbar:hover { color: var(--yo-ink) !important; background: var(--yo-hover) !important; }
+.main-nav .ui-tab.notebookbar.selected { color: var(--yo-accent) !important; font-weight: 600 !important; background: transparent !important; }
+.main-nav .ui-tab.notebookbar::before { display: none !important; }
+.main-nav .ui-tab.notebookbar.selected::after {
+  content: "" !important; display: block !important; position: absolute; inset: auto 12px -4px 12px;
+  height: 2px; border-radius: 2px; background: var(--yo-accent) !important;
+}
+
+/* Primary action (mode switch / share): solid accent. */
+.main-nav #shareAsContainer button,
+.main-nav .notebookbar-options-section .menubutton.has-label,
+.main-nav .notebookbar-options-section .menubutton.has-label .unolabel {
+  background: var(--yo-accent) !important; color: #fff !important; border: 0 !important;
+}
+.main-nav .notebookbar-options-section .menubutton.has-label { border-radius: var(--yo-radius) !important; }
+.main-nav .notebookbar-options-section .menubutton.has-label:hover { background: var(--yo-accent-ink) !important; }
+.main-nav .notebookbar-options-section .menubutton.has-label img.icon-maskable,
+.main-nav .notebookbar-options-section .menubutton.has-label .unoarrow { background-color: #fff !important; }
+
+/* ── Ribbon ─────────────────────────────────────────────────── */
+#toolbar-wrapper {
+  background: var(--yo-surface) !important; box-shadow: 0 1px 2px rgba(16, 24, 40, .04) !important;
+  border-bottom: 1px solid var(--yo-line) !important;
+}
+#toolbar-row .unolabel { color: var(--yo-ink) !important; font-size: 12px; }
+#toolbar-row .ui-expander-label,
+#toolbar-row .notebookbar .ui-expander-label { color: var(--yo-ink-3) !important; font-size: 11px !important; }
+#toolbar-row .ui-separator.vertical { background: var(--yo-line) !important; width: 1px !important; }
+
+/* ── Document area and sidebar ──────────────────────────────── */
+#document-container { background: var(--yo-canvas) !important; }
+#sidebar-dock-wrapper, #navigator-dock-wrapper {
+  background: var(--yo-surface) !important; border-left: 1px solid var(--yo-line) !important;
+}
+#sidebar-dock-wrapper .ui-expander-label { color: var(--yo-ink) !important; font-size: 13px; font-weight: 600; }
+#sidebar-dock-wrapper label, #sidebar-dock-wrapper .ui-text { color: var(--yo-ink-2) !important; }
+.ui-panel-title, .navigation-title { font-size: 15px !important; font-weight: 600 !important; color: var(--yo-ink) !important; }
+
+/* Calc sheet tabs */
+.spreadsheet-tab { color: var(--yo-ink-2) !important; border-radius: var(--yo-radius) var(--yo-radius) 0 0 !important; }
+.spreadsheet-tab.spreadsheet-tab-selected {
+  background: var(--yo-surface) !important; color: var(--yo-accent) !important; font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--yo-accent) !important;
+}
+
+/* ── Status bar ─────────────────────────────────────────────── */
+#toolbar-down { background: var(--yo-surface) !important; border-top: 1px solid var(--yo-line) !important; }
+#toolbar-down, #toolbar-down .ui-content, #toolbar-down span:not(.unoarrow) { color: var(--yo-ink-2) !important; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .main-nav .ui-tab.notebookbar, .unotoolbutton { transition: none !important; }
+}
+
+/* ── Compact, rounded controls ──────────────────────────────── */
+/* Big labeled buttons (Paste, New slide, Search…): smaller icon, tighter label. */
+#toolbar-row .has-label:not(.inline) img { width: 20px !important; height: 20px !important; }
+#toolbar-row .unotoolbutton.has-label:not(.inline) .unobutton { padding: 4px 6px !important; gap: 2px; }
+#toolbar-row .unotoolbutton, #sidebar-dock-wrapper .unotoolbutton, #toolbar-down .unotoolbutton,
+#toolbar-row .unobutton, #sidebar-dock-wrapper .unobutton, #toolbar-row .arrowbackground {
+  border-radius: var(--yo-radius) !important;
+}
+/* Split buttons (icon + arrow) read as one pill. */
+#toolbar-row .splitbutton .unobutton { border-radius: var(--yo-radius) 0 0 var(--yo-radius) !important; }
+#toolbar-row .splitbutton .arrowbackground { border-radius: 0 var(--yo-radius) var(--yo-radius) 0 !important; }
+/* Inputs and dropdowns: shorter, rounder. */
+#toolbar-row input, #toolbar-row .ui-combobox-content, #toolbar-row .ui-listbox,
+#sidebar-dock-wrapper input, #sidebar-dock-wrapper .ui-combobox-content, #sidebar-dock-wrapper .ui-listbox {
+  min-height: 24px !important; height: 24px; border-radius: var(--yo-radius) !important; font-size: 12px !important;
+}
+/* Tabs and the mode button as pills. */
+.main-nav .ui-tab.notebookbar { border-radius: 999px !important; padding: 0 10px; height: 26px; }
+.main-nav .ui-tab.notebookbar.selected::after { inset: auto 10px -3px 10px; }
+.main-nav .notebookbar-options-section .menubutton.has-label { border-radius: 999px !important; padding-inline: 4px; }
+.spreadsheet-tab { border-radius: 8px 8px 0 0 !important; }
+
+/* ── Dropdowns: closed controls ─────────────────────────────── */
+/* Every listbox/combobox, in toolbars and dialogs alike: white field, chevron, accent focus ring. */
+.ui-listbox, .ui-combobox, select {
+  appearance: none; -webkit-appearance: none;
+  background-color: var(--yo-surface) !important; color: var(--yo-ink) !important;
+  border: 1px solid var(--yo-line-strong) !important; border-radius: var(--yo-radius) !important;
+  font-family: var(--cool-font);
+  transition: border-color .15s var(--yo-ease), box-shadow .15s var(--yo-ease);
+}
+select, .ui-listbox { padding-inline: 8px 26px !important; }
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important; background-position: right 8px center !important; background-size: 12px !important;
+}
+.ui-listbox:hover, .ui-combobox:hover, select:hover { border-color: #b8bdc5 !important; }
+.ui-listbox:focus, .ui-combobox:focus-within, select:focus {
+  border-color: var(--yo-accent) !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, .15) !important; outline: none !important;
+}
+.ui-listbox[disabled], .ui-combobox[disabled], select:disabled { background-color: var(--yo-canvas) !important; color: var(--yo-ink-3) !important; }
+/* Lucide chevron instead of Collabora's CSS triangle. */
+.ui-listbox-arrow {
+  border: 0 !important; width: 12px !important; height: 12px !important; margin: 0 0 0 -22px !important;
+  align-self: center; pointer-events: none;
+  background-color: var(--yo-ink-3) !important;
+  -webkit-mask: url("images/lc_iconviewexpander.svg") no-repeat center / contain;
+  mask: url("images/lc_iconviewexpander.svg") no-repeat center / contain;
+}
+.ui-combobox .ui-listbox-arrow { margin: 0 6px 0 0 !important; }
+
+/* ── Dropdowns: open lists and menus ────────────────────────── */
+/* Toolbar/combobox popups, context menus, autofilter, classic menubar submenus. */
+.jsdialog-window.modalpopup:not(.snackbar), .context-menu-list, .autofilter-container, .lo-menu ul {
+  background: var(--yo-surface) !important;
+  border: 1px solid var(--yo-line) !important; border-radius: 12px !important;
+  box-shadow: 0 12px 32px -8px rgba(16, 24, 40, .18), 0 2px 6px rgba(16, 24, 40, .06) !important;
+  padding: 4px !important;
+  animation: yo-pop .14s var(--yo-ease);
+}
+.jsdialog-window.modalpopup .ui-dialog-content, .jsdialog-window.modalpopup .jsdialog-container { background: transparent !important; }
+@keyframes yo-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+
+/* Items: rounded rows with soft hover, accent tint for the current choice. */
+.modalpopup .ui-combobox-entry, .context-menu-item, .lo-menu ul a,
+.modalpopup .ui-treeview-entry, .autofilter-container .ui-treeview-entry {
+  border: 0 !important; border-radius: 6px !important; color: var(--yo-ink) !important;
+  font-family: var(--cool-font); transition: background-color .1s var(--yo-ease);
+}
+.modalpopup .ui-combobox-entry { width: 100%; min-height: 28px; padding-inline: 8px; box-sizing: border-box; }
+.lo-menu ul a, .lo-menu ul a:hover, .lo-menu ul a:focus, .lo-menu ul a:active { padding: 7px 28px 7px 12px !important; }
+.modalpopup .ui-combobox-entry:hover, .modalpopup .ui-combobox-entry.has-open-submenu,
+.context-menu-item.context-menu-hover, .lo-menu ul a:hover, .lo-menu ul a:focus, .lo-menu ul a.highlighted,
+.modalpopup .ui-treeview-entry:hover, .autofilter-container .ui-treeview-entry:hover {
+  background-color: var(--yo-hover) !important; color: var(--yo-ink) !important;
+}
+.modalpopup .ui-combobox-entry.selected, .ui-treeview-entry.selected, .lo-menu ul a.current {
+  background-color: var(--yo-accent-soft) !important; color: var(--yo-accent-ink) !important; border-color: transparent !important;
+}
+.modalpopup .ui-combobox-entry.selected span { background-color: transparent !important; }
+.modalpopup .ui-combobox-entry:focus-visible, .modalpopup .ui-treeview-entry:focus-visible { outline-offset: -2px !important; }
+.lo-menu ul a:hover > span.sub-arrow { filter: none; }
+.lo-menu ul a > span.shortcut, .context-menu-item .shortcut, .modalpopup .ui-combobox-entry > span.shortcut { color: var(--yo-ink-3) !important; font-size: 11px; }
+.context-menu-item.context-menu-disabled, .lo-menu ul a.disabled { color: #b8bdc5 !important; background: transparent !important; }
+/* Thin inset separators. */
+.modalpopup .jsdialog.ui-separator.horizontal, .context-menu-separator { background-color: var(--yo-line) !important; border: 0 !important; height: 1px; margin: 4px 6px !important; }
+/* Search box inside font/style lists. */
+.ui-combobox-search-container { background: var(--yo-surface) !important; padding: 4px 4px 6px !important; }
+.ui-combobox-search-input { border: 1px solid var(--yo-line-strong) !important; border-radius: 6px !important; padding-block: 4px !important; padding-inline: 30px 8px !important; }
+.ui-combobox-search-input:focus { border-color: var(--yo-accent) !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, .15) !important; outline: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jsdialog-window.modalpopup, .context-menu-list, .autofilter-container, .lo-menu ul { animation: none !important; }
+}
+
+/* ── Modal dialogs: error/"cannot connect" box, "Reconnecting..." busy box, every other dialog ── */
+.jsdialog-overlay.dimmed { background: rgba(17, 24, 39, .32) !important; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.jsdialog-window:not(.modalpopup):not(.snackbar) > .jsdialog-container {
+  background: var(--yo-surface) !important; color: var(--yo-ink);
+  border: 1px solid var(--yo-line) !important; border-radius: 14px !important; overflow: hidden;
+  box-shadow: 0 24px 48px -12px rgba(16, 24, 40, .25), 0 4px 12px rgba(16, 24, 40, .08) !important;
+  font-family: var(--cool-font); animation: yo-dialog-in .18s var(--yo-ease);
+}
+@keyframes yo-dialog-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.jsdialog-container .ui-dialog-titlebar {
+  background: var(--yo-surface) !important; border: 0 !important; padding: 16px 12px 4px 20px !important;
+  position: static !important; padding-right: 48px !important;
+}
+.jsdialog-container .ui-dialog-titlebar-close {
+  position: absolute !important; top: 12px !important; right: 12px !important; left: auto !important; margin: 0 !important;
+  width: 28px !important; height: 28px !important; display: grid; place-items: center;
+}
+.jsdialog-container .ui-dialog-title { font-size: 16px !important; font-weight: 600 !important; color: var(--yo-ink) !important; }
+.ui-dialog-titlebar-close { border-radius: var(--yo-radius) !important; background: transparent !important; border: 0 !important; }
+.ui-dialog-titlebar-close:hover { background: var(--yo-hover) !important; }
+.jsdialog-container .ui-dialog-content { background: var(--yo-surface) !important; padding: 8px 20px 20px !important; color: var(--yo-ink-2); font-size: 13px; }
+.jsdialog-container .ui-edit, .jsdialog-container input[type='text'], .jsdialog-container textarea, .jsdialog-container .spinfield {
+  background: var(--yo-surface) !important; color: var(--yo-ink) !important;
+  border: 1px solid var(--yo-line-strong) !important; border-radius: var(--yo-radius) !important; box-shadow: none !important;
+}
+.jsdialog-container .ui-edit:focus, .jsdialog-container input[type='text']:focus, .jsdialog-container textarea:focus {
+  border-color: var(--yo-accent) !important; box-shadow: 0 0 0 3px rgba(37, 99, 235, .15) !important; outline: none !important;
+}
+.jsdialog-container [id^='info-modal-label'] { color: var(--yo-ink) !important; font-size: 14px; line-height: 1.55; }
+/* Buttons: neutral outline, default action solid accent. */
+.jsdialog-container .ui-button-box { gap: 8px; margin-top: 16px; }
+.jsdialog-container .ui-button-box .ui-pushbutton, .jsdialog-container .ui-button-box .button-secondary {
+  height: 32px; padding: 0 16px !important; border-radius: var(--yo-radius) !important; font: 500 13px var(--cool-font) !important;
+  background: var(--yo-surface) !important; color: var(--yo-ink) !important; border: 1px solid var(--yo-line-strong) !important;
+  transition: background-color .15s var(--yo-ease), border-color .15s var(--yo-ease);
+}
+.jsdialog-container .ui-button-box .ui-pushbutton:hover, .jsdialog-container .ui-button-box .button-secondary:hover { background: var(--yo-hover) !important; }
+.jsdialog-container .ui-button-box .button-primary, .jsdialog-container #response-ok {
+  background: var(--yo-accent) !important; border-color: var(--yo-accent) !important; color: #fff !important;
+}
+.jsdialog-container .ui-button-box .button-primary:hover, .jsdialog-container #response-ok:hover { background: var(--yo-accent-ink) !important; }
+/* "Reconnecting..." / "Please wait..." busy box: compact card, spinner tinted with the accent. */
+#busypopup.jsdialog-container { min-width: 240px !important; min-height: 0 !important; padding: 24px 28px 20px; }
+#busypopup .ui-dialog-content { padding: 0 !important; }
+#busypopup #busyspinner { margin: 0 auto !important; }
+#busypopup #busyspinner svg { display: none !important; }
+#busypopup #busyspinner::before {
+  content: ""; display: block; width: 32px; height: 32px; margin: 0 auto; border-radius: 50%;
+  border: 3px solid var(--yo-accent-soft); border-top-color: var(--yo-accent); animation: yo-spin .8s linear infinite;
+}
+@keyframes yo-spin { to { transform: rotate(360deg); } }
+#busypopup #busylabel { margin: 14px 0 0 !important; color: var(--yo-ink) !important; font-size: 14px !important; font-weight: 500; }
+
+/* ── Snackbar ("The server has been disconnected.") ─────────── */
+.snackbar.jsdialog-container .ui-dialog-content, #mobile-wizard.popup.snackbar {
+  background-color: var(--yo-ink) !important; border-radius: 12px !important; padding: 6px 8px !important;
+  box-shadow: 0 12px 28px -6px rgba(16, 24, 40, .35) !important;
+}
+.snackbar.jsdialog-container #label, .snackbar.jsdialog-container #label-no-action { font-size: 13px !important; font-family: var(--cool-font); }
+.snackbar.jsdialog-container [id$='button'].ui-pushbutton.jsdialog { color: #93b4f8 !important; border-radius: var(--yo-radius) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jsdialog-window:not(.modalpopup):not(.snackbar) > .jsdialog-container { animation: none !important; }
+  #busypopup #busyspinner::before { animation-duration: 2.4s; }
+}

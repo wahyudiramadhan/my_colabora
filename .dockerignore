@@ -1,0 +1,5 @@
+# Only the theme files are needed to build the collabora image.
+*
+!custom/icons/images/
+!custom/theme/*.css
+!custom/theme/branding.js

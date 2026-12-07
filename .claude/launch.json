@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "youroffice",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": [
+        "compose",
+        "up"
+      ],
+      "port": 3080
+    }
+  ]
+}

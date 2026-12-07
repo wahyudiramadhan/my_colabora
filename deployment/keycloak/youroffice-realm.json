@@ -1,0 +1,125 @@
+{
+  "realm": "youroffice",
+  "enabled": true,
+  "displayName": "Pandora Office",
+  "loginTheme": "youroffice",
+  "loginWithEmailAllowed": true,
+  "bruteForceProtected": true,
+  "ssoSessionIdleTimeout": 28800,
+  "roles": {
+    "realm": [
+      {
+        "name": "editor",
+        "description": "Can create and edit documents"
+      },
+      {
+        "name": "viewer",
+        "description": "Can open documents read-only"
+      },
+      {
+        "name": "admin",
+        "description": "Pandora Office administrator"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "youroffice-portal",
+      "name": "Pandora Office portal",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${KC_PORTAL_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "${PORTAL_URL}/auth/callback"
+      ],
+      "webOrigins": [
+        "${PORTAL_URL}"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "${PORTAL_URL}/",
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "ana",
+      "firstName": "Ana",
+      "lastName": "Editor",
+      "email": "ana@youroffice.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${YO_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "editor",
+        "default-roles-youroffice"
+      ]
+    },
+    {
+      "username": "budi",
+      "firstName": "Budi",
+      "lastName": "Viewer",
+      "email": "budi@youroffice.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${YO_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "viewer",
+        "default-roles-youroffice"
+      ]
+    },
+    {
+      "username": "dewi",
+      "firstName": "Dewi",
+      "lastName": "Editor",
+      "email": "dewi@youroffice.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${YO_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "editor",
+        "default-roles-youroffice"
+      ]
+    },
+    {
+      "username": "wahyudi",
+      "firstName": "Wahyudi",
+      "lastName": "Ramadhan",
+      "email": "wahyudi@youroffice.test",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${YO_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "editor",
+        "default-roles-youroffice"
+      ]
+    }
+  ]
+}

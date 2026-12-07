@@ -1,0 +1,70 @@
+# Local dev stack: Pandora Office WOPI host + stock Collabora Online (CODE).
+# Browser -> http://localhost:3080 (portal), :9980 (editor iframe), :8180 (Keycloak sign-in).
+# shortcut: plain HTTP on localhost; production needs Nginx + TLS in front (NFR-002), see deployment/nginx.
+services:
+  collabora:
+    build: { context: ., dockerfile: deployment/collabora/Dockerfile } # collabora/code + icon overrides; shortcut: base unpinned, pin the tag/digest before production (NFR-005)
+    expose: ["9980"] # browsers reach it through the editor proxy below
+    environment:
+      # Only documents served by our WOPI host may be opened.
+      aliasgroup1: http://wopi:3000
+      server_name: localhost:9980
+      # home_mode turns off the Welcome and Feedback popups (they link to Collabora); it caps the server at 20 connections / 10 open documents.
+      extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=tabbed --o:home_mode.enable=true
+      username: admin
+      password: ${COLLABORA_ADMIN_PASSWORD:?set COLLABORA_ADMIN_PASSWORD in .env}
+    volumes:
+      - ./custom/branding/logo.svg:/usr/share/coolwsd/browser/dist/yo-logo.svg:ro
+    restart: unless-stopped
+
+  editor:
+    image: nginx:1.29-alpine
+    # Browser -> :9980 -> collabora. Only job today: stop browsers caching the theme entry point (see editor.conf).
+    ports: ["9980:9980"]
+    volumes:
+      - ./deployment/nginx/editor.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [collabora]
+    restart: unless-stopped
+
+  wopi:
+    image: node:24.22.3-bookworm-slim
+    working_dir: /app/backend/wopi
+    command: node server.js
+    ports: ["3080:3000"]
+    environment:
+      COLLABORA_URL: http://collabora:9980
+      WOPI_BASE: http://wopi:3000
+      PUBLIC_URL: http://localhost:3080
+      WOPI_SECRET: ${WOPI_SECRET:?set WOPI_SECRET in .env}
+      OIDC_ISSUER: http://localhost:8180/realms/youroffice # must equal the iss claim, which uses the browser-facing host
+      OIDC_INTERNAL_URL: http://keycloak:8080/realms/youroffice # same realm, reached over the compose network
+      OIDC_CLIENT_ID: youroffice-portal
+      OIDC_CLIENT_SECRET: ${KC_PORTAL_CLIENT_SECRET:?set KC_PORTAL_CLIENT_SECRET in .env}
+    volumes:
+      - ./backend:/app/backend:ro
+      - ./custom:/app/custom:ro
+      - ./storage:/app/storage
+    depends_on: [collabora, keycloak]
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    # shortcut: start-dev uses an embedded H2 database and HTTP; use `start` with PostgreSQL and TLS in production.
+    command: start-dev --import-realm
+    ports: ["8180:8080"]
+    environment:
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?set KC_ADMIN_PASSWORD in .env}
+      # Substituted into the realm file on import.
+      KC_PORTAL_CLIENT_SECRET: ${KC_PORTAL_CLIENT_SECRET}
+      PORTAL_URL: http://localhost:3080
+      YO_DEMO_PASSWORD: ${YO_DEMO_PASSWORD:?set YO_DEMO_PASSWORD in .env}
+    volumes:
+      - ./deployment/keycloak/youroffice-realm.json:/opt/keycloak/data/import/youroffice-realm.json:ro
+      # Sign-in page look. Mounted file by file so the portal logo can sit inside the theme.
+      - ./deployment/keycloak/themes/youroffice/login/theme.properties:/opt/keycloak/themes/youroffice/login/theme.properties:ro
+      - ./deployment/keycloak/themes/youroffice/login/resources/css:/opt/keycloak/themes/youroffice/login/resources/css:ro
+      - ./custom/branding/logo.svg:/opt/keycloak/themes/youroffice/login/resources/img/logo.svg:ro
+    restart: unless-stopped

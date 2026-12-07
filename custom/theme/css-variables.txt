@@ -1,0 +1,23 @@
+# Pandora Office design tokens, sent to Collabora as the css_variables form field (one per line).
+# Names must be Collabora's own --color-* variables (from bundle.css :root); --co-* names are ignored by CODE 26.04.
+# One accent for every app (blue-600). Surfaces and component styling live in branding.css.
+--color-primary=#2563eb
+--color-primary-dark=#1d4ed8
+--color-primary-darker=#1e40af
+--color-primary-lighter=#93b4f8
+--color-btn-primary-hover-bg=#eaf1fe
+--color-main-text=#1f2329
+--color-text-dark=#1f2329
+--color-text-light=#6b7280
+--color-border=#d5d8dd
+--color-border-input=#d5d8dd
+--color-btn-border=#d5d8dd
+--color-toolbar-border=#e6e8eb
+--color-background-hover=#f1f3f5
+--color-background-dark=#eceef1
+--color-calc-header=#f8f9fa
+--color-calc-header-selected=#eaf1fe
+--color-border-calc-header=#e2e4e8
+--color-scrollbar-thumb=#c4c8ce
+--color-scrollbar-railway=#f3f4f6
+--border-radius=6px
