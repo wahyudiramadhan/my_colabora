@@ -3,7 +3,7 @@
 # shortcut: plain HTTP on localhost; production needs Nginx + TLS in front (NFR-002), see deployment/nginx.
 services:
   collabora:
-    build: { context: ., dockerfile: deployment/collabora/Dockerfile } # collabora/code + icon overrides; shortcut: base unpinned, pin the tag/digest before production (NFR-005)
+    build: { context: ., dockerfile: deployment/collabora/Dockerfile } # collabora/code (pinned by digest in the Dockerfile) + theme
     expose: ["9980"] # browsers reach it through the editor proxy below
     environment:
       # Only documents served by these WOPI hosts may be opened: our demo portal and the Pandora Space (Laravel) apps.

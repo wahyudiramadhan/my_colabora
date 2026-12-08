@@ -2,4 +2,4 @@ storage/*
 !storage/.gitkeep
 .env
 node_modules/
-collabora/
+/collabora/

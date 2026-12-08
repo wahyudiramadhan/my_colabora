@@ -3,10 +3,11 @@
    Lucide line icons (custom/icons) tinted through CSS masks. Light theme only. Selectors checked against CODE 26.04.6.2. */
 
 .img-coda-app-logo { background-image: url("yo-logo.svg?v=pandora"); }
-/* Help tab: hide everything that opens a Collabora website (help, forum, bug tracker, updates, feedback, About). */
+/* Help tab: hide the links to Collabora websites (help, forum, bug tracker, updates, feedback).
+   About stays visible: it carries Collabora Online's version, copyright and MPL-2.0 license notices (documentation/LICENSING.md). */
 /* Uno buttons get a uniquified id; their original id is kept in modelId. */
-[modelId="online-help"], [modelId="forum"], [modelId="report-an-issue"], [modelId="latestupdates"], [modelId="feedback"], [modelId="about"],
-#help-keyboardshortcuts-break, #help-forum-break, #help-about-break,
+[modelId="online-help"], [modelId="forum"], [modelId="report-an-issue"], [modelId="latestupdates"], [modelId="feedback"],
+#help-keyboardshortcuts-break, #help-forum-break,
 #server-audit, #help-serveraudit-break, /* audit results link to sdk.collaboraonline.com */
 .formula-error-menu-separator + .formula-error-menu-item /* Calc "Help on this error" -> help.collaboraoffice.com */ { display: none !important; }
 /* Top-left header icon: brand logo instead of the Writer/Calc/Impress icon. */

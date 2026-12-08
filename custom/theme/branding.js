@@ -4,7 +4,6 @@
    In tabbed mode Collabora attaches no click handler to the logo itself, so this file is the only one. */
 var brandProductName = 'Pandora Office'; // shown on the loading screen and in error messages; keep in step with custom/branding/brand.json
 var brandProductFAQURL = 'https://www.collaboraonline.com/code/#code-scalability';
-var menuItems;
 
 function goHome(e) {
 	var logo = e.target.closest && e.target.closest('#document-header > a');
@@ -27,12 +26,6 @@ window.onload = function () {
 		logo.setAttribute('tabindex', '0');
 		logo.setAttribute('data-cooltip', 'Back to documents');
 		logo.setAttribute('aria-label', 'Back to documents');
-		menuItems = document.querySelectorAll('#main-menu > li > a');
 	})();
 };
-// Kept from the stock file: Alt+Shift underlines the menu access keys.
-document.onkeyup = function (e) {
-	if (e.altKey && e.shiftKey && menuItems) {
-		menuItems.forEach(function (m) { m.style.setProperty('text-decoration', 'underline', 'important'); });
-	}
-};
+// Nothing is copied from the stock file: it is "(C) Collabora Productivity, All Rights Reserved" (see documentation/LICENSING.md).
