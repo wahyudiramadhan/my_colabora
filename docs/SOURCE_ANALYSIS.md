@@ -28,7 +28,7 @@ Container (`docker ps`, 2026-12-08):
 - Volume: tidak ada named volume. Dokumen ada di bind mount `./storage`.
 - Network: `default` dan `office` (`internal: true`). Collabora masuk ke keduanya agar bisa menjangkau WOPI host Pandora (commit `b4031a0`).
 - `aliasgroup1..3`: `http://wopi:3000`, `https://pandora.lenterateknologi.com:443`, `http://10.121.64.64:8000`.
-- `extra_params`: SSL off (termination di proxy), `user_interface.mode=tabbed`, **`home_mode.enable=true`** (batas 20 koneksi / 10 dokumen), update check off, Zotero off.
+- `extra_params`: SSL off (termination di proxy), `user_interface.mode=tabbed`, **`home_mode.enable=false`** (tanpa batas koneksi/dokumen, popup Welcome/Feedback muncul), update check off, Zotero off.
 - Build: `deployment/collabora/Dockerfile` menyalin `custom/icons/images/`, `branding.css`, `branding.js`, `yo-theme.css`, `yo-icons.css` ke `/usr/share/coolwsd/browser/dist/`. Sebelumnya file ini ter-ignore oleh `.gitignore` (`collabora/`); sudah diperbaiki menjadi `/collabora/`, belum di-commit.
 - Healthcheck: bawaan image (status `healthy`). Resource limit: tidak ada. Tag versi: `latest`, tidak dikunci.
 - Perubahan lokal yang belum di-commit: logo loading, About ditampilkan lagi, penghapusan kode salinan dari `branding.js` stok, catatan di `documentation/LICENSING.md`, `.gitignore`.

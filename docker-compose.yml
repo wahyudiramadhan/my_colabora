@@ -11,8 +11,8 @@ services:
       aliasgroup2: https://pandora.lenterateknologi.com:443
       aliasgroup3: http://10.121.64.64:8000
       server_name: localhost:9980
-      # home_mode turns off the Welcome and Feedback popups (they link to Collabora); it caps the server at 20 connections / 10 open documents.
-      extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=tabbed --o:home_mode.enable=true --o:fetch_update_check=0 --o:allow_update_popup=false --o:zotero.enable=false
+      # home_mode off: no 20-connection / 10-document cap, but CODE then shows its Welcome, tour and Feedback popups (they link to Collabora).
+      extra_params: --o:ssl.enable=false --o:ssl.termination=false --o:user_interface.mode=tabbed --o:home_mode.enable=false --o:fetch_update_check=0 --o:allow_update_popup=false --o:zotero.enable=false
       # No phoning home: update check (rating.collaboraonline.com) and Zotero off.
       username: admin
       password: ${COLLABORA_ADMIN_PASSWORD:?set COLLABORA_ADMIN_PASSWORD in .env}

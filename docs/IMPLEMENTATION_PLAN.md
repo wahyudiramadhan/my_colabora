@@ -26,7 +26,7 @@ Dasar: [SOURCE_ANALYSIS.md](SOURCE_ANALYSIS.md), [LICENSE_AUDIT.md](LICENSE_AUDI
    - About tampil dengan copyright;
    - nama "Pandora Office" di layar loading;
    - tidak ada lagi blok `onkeyup` salinan.
-5. Putuskan home_mode untuk masa jembatan (K1-A): popup atau batas 20/10.
+5. ~~Putuskan home_mode untuk masa jembatan (K1-A)~~: diputuskan 2026-12-09, home_mode mati (tanpa batas, popup muncul).
 
 ## Fase 1 — Struktur repository (sesuai PRD §5.1, disesuaikan)
 
